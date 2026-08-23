@@ -106,7 +106,7 @@
       <div class="hero-cards">
         <div
           class="prod-card"
-          @click="openOrderModal('PS5 Pro', 'от 1 081 392 ₩')"
+          @click="openOrderModal('PS5 Pro', 'от 1 081 392 Вон')"
         >
           <div class="prod-photo">
             <span class="tag used">Б/у</span>
@@ -409,7 +409,9 @@
           class="prod-card"
           v-for="product in list"
           :key="product.id"
-          @click="openOrderModal(product.name, ` ${product.price}`)"
+          @click="
+            openOrderModal(product.name, ` от ${product.price} Вон и выше`)
+          "
         >
           <div class="prod-photo">
             <span
@@ -864,7 +866,7 @@
       <div class="modal-kicker">Заявка на заказ</div>
       <h3 id="modalProductName">{{ productName }}</h3>
       <div class="flex" id="modalProductPrice">
-        <span class="modal-price">от {{ productPrice }} Вон</span>
+        <span class="modal-price">{{ productPrice }}</span>
       </div>
 
       <form id="orderForm" @submit.prevent="submitOrder()">

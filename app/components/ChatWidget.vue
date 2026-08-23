@@ -126,7 +126,13 @@ interface ChatMessage {
 
 const config = useRuntimeConfig();
 
-const WS_BASE = config.public.apiBase.replace(/^https?/, "wss");
+let WS_BASE = config.public.apiBase;
+
+if (WS_BASE.startsWith("https")) {
+  WS_BASE = config.public.apiBase.replace(/^https?/, "wss");
+} else {
+  WS_BASE = config.public.apiBase;
+}
 
 const isOpen = ref(false);
 const connected = ref(false);
