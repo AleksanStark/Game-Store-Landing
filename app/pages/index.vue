@@ -121,7 +121,19 @@
             <h4>PS5 Pro</h4>
             <div class="cond">Б/У, гарантия</div>
             <div class="prod-foot">
-              <span class="price">от 1 081 392 ₩</span>
+              <div class="flex items-center gap-2">
+                <span class="price">от</span>
+                <img
+                  class="shrink-0 translate-y-[0.6px]"
+                  src="/assets/korea-won.png"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+                <span class="price">1 081 392 </span>
+
+                <span class="price">и выше</span>
+              </div>
               <span class="link-btn">Заказать →</span>
             </div>
           </div>
