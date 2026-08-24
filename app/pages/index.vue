@@ -106,7 +106,7 @@
       <div class="hero-cards">
         <div
           class="prod-card"
-          @click="openOrderModal('PS5 Pro', 'от 1 081 392 Вон')"
+          @click="openOrderModal('PS5 Pro', 'от 780.00 Вон')"
         >
           <div class="prod-photo">
             <span class="tag used">Б/у</span>
@@ -130,7 +130,7 @@
                   height="16"
                   alt=""
                 />
-                <span class="price">1 081 392 </span>
+                <span class="price">780.00</span>
 
                 <span class="price">и выше</span>
               </div>
