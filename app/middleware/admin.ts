@@ -1,13 +1,11 @@
 export default defineNuxtRouteMiddleware(async () => {
-  const { accessToken, refreshToken } = useAdminApi();
+  if (import.meta.server) return;
 
-  if (accessToken.value) {
-    return;
-  }
+  const { accessToken, refreshToken } = useAdminApi();
+  if (accessToken.value) return;
 
   const refreshed = await refreshToken();
-
   if (!refreshed) {
-    await navigateTo("admin/login");
+    return navigateTo("/admin/login"); // со слэшем в начале
   }
 });
