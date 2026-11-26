@@ -1,64 +1,59 @@
+let refreshPromise: Promise<boolean> | null = null; // вне функции: один refresh на все параллельные запросы
+
 export const useAdminApi = () => {
   const config = useRuntimeConfig();
   const accessToken = useState<string | null>("accessToken", () => null);
 
-  const refreshToken = async () => {
-    try {
-      const data = await $fetch<{ access_token: string; token_type: string }>(
-        "/auth/refresh",
-        {
-          method: "POST",
-          baseURL: config.public.apiBase,
-          credentials: "include",
-        },
-      );
-      console.log(data.access_token);
-      accessToken.value = data.access_token;
+  const refreshToken = (): Promise<boolean> => {
+    if (refreshPromise) return refreshPromise;
 
-      return true;
-    } catch (error) {
-      accessToken.value = null;
+    refreshPromise = $fetch<{ access_token: string }>("/auth/refresh", {
+      method: "POST",
+      baseURL: config.public.apiBase,
+      credentials: "include",
+    })
+      .then((data) => {
+        accessToken.value = data.access_token;
+        return true;
+      })
+      .catch(() => {
+        accessToken.value = null;
+        return false;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
 
-      return false;
-    }
+    return refreshPromise;
   };
 
   const apiFetch = async <T>(url: string, options: any = {}): Promise<T> => {
-    if (!accessToken.value) {
-      const refreshed = await refreshToken();
-
-      if (!refreshed) {
-        await navigateTo("/admin/login");
-        throw new Error("Вы не авторизованы");
-      }
+    if (!accessToken.value && !(await refreshToken())) {
+      await navigateTo("/admin/login");
+      throw new Error("Вы не авторизованы");
     }
 
-    return $fetch<T>(url, {
-      ...options,
-      baseURL: config.public.apiBase,
-      headers: { ...options, Authorization: `Bearer ${accessToken.value}` },
-      credentials: "include",
-      ignoreResponseError: true,
-    });
+    const doFetch = () =>
+      $fetch<T>(url, {
+        ...options,
+        baseURL: config.public.apiBase,
+        headers: {
+          ...options.headers,
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+        credentials: "include",
+      });
+
+    try {
+      return await doFetch();
+    } catch (e: any) {
+      if (e?.response?.status === 401) {
+        if (await refreshToken()) return await doFetch();
+        await navigateTo("/admin/login");
+      }
+      throw e;
+    }
   };
-
-  //     if (res.status === 401) {
-  //       const refreshed = await $fetch<{ access_token: string }>(
-  //         "/auth/refresh",
-  //         {
-  //           method: "POST",
-  //           credentials: "include",
-  //         },
-  //       );
-  //       accessToken.value = refreshed.access_token;
-
-  //       return $fetch(url, {
-  //         ...options,
-  //         headers: { Authorization: `Bearer ${accessToken.value}` },
-  //       });
-  //     }
-  //     return res._data;
-  //   };
 
   return { apiFetch, accessToken, refreshToken };
 };
